@@ -6,7 +6,8 @@ import {
   ChevronLeft, Star, Clock, Users as UsersIcon, Sparkles, X,
   Radio, Archive, Wallet, Bot, Swords, Building2,
   FolderKanban, ExternalLink, CheckCircle, ArrowUpRight,
-  Send, BarChart2, Package, Cpu, Globe, Video
+  Send, BarChart2, Package, Cpu, Globe, Video, Monitor,
+  Terminal, FolderOpen, ChevronRight, Settings2
 } from "lucide-react";
 
 // ─── DATA ────────────────────────────────────────────────────────────────────
@@ -94,6 +95,73 @@ function BackHeader({ title, onBack }: { title: string; onBack: () => void }) {
       </button>
       <h1 className="text-white font-bold text-base">{title}</h1>
     </header>
+  );
+}
+
+// ─── VIDEO CARD ───────────────────────────────────────────────────────────────
+
+function VideoCard({
+  title, subtitle, duration, tag, gradient, glowColor, icon: Icon,
+}: {
+  title: string; subtitle: string; duration: string; tag: string;
+  gradient: string; glowColor: string; icon: React.FC<any>;
+}) {
+  const [playing, setPlaying] = useState(false);
+
+  return (
+    <div className={`relative overflow-hidden rounded-3xl border border-white/10 bg-white/[0.04] backdrop-blur-xl shadow-2xl ${glowColor} transition-all duration-300 group`}>
+      <div className={`absolute inset-0 bg-gradient-to-br ${gradient} opacity-10 group-hover:opacity-20 transition-opacity`} />
+
+      {/* Thumbnail area */}
+      <div
+        className="relative aspect-video bg-slate-900/80 cursor-pointer overflow-hidden"
+        onClick={() => setPlaying(true)}
+      >
+        {playing ? (
+          <iframe
+            className="absolute inset-0 w-full h-full"
+            src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0"
+            title={title}
+            frameBorder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+          />
+        ) : (
+          <>
+            <div className={`absolute inset-0 bg-gradient-to-br ${gradient} opacity-20`} />
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
+              <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${gradient} flex items-center justify-center shadow-2xl`}>
+                <Icon className="w-8 h-8 text-white" />
+              </div>
+              <div className={`w-14 h-14 rounded-full bg-white/10 border-2 border-white/30 flex items-center justify-center backdrop-blur-sm group-hover:scale-110 transition-transform`}>
+                <Play className="w-6 h-6 text-white ml-0.5" />
+              </div>
+            </div>
+            <div className={`absolute -top-6 -right-6 w-24 h-24 rounded-full bg-gradient-to-br ${gradient} opacity-20 blur-2xl`} />
+            <div className={`absolute -bottom-6 -left-6 w-20 h-20 rounded-full bg-gradient-to-br ${gradient} opacity-15 blur-2xl`} />
+          </>
+        )}
+      </div>
+
+      {/* Info */}
+      <div className="p-4">
+        <div className="flex items-start justify-between gap-2 mb-2">
+          <h3 className="text-white font-bold text-sm leading-tight">{title}</h3>
+          <Pill color="bg-white/10 text-slate-300">{duration}</Pill>
+        </div>
+        <p className="text-slate-400 text-xs mb-3">{subtitle}</p>
+        <div className="flex items-center justify-between">
+          <Pill color="bg-emerald-500/10 text-emerald-400">رایگان</Pill>
+          <button
+            onClick={() => setPlaying(true)}
+            type="button"
+            className={`text-xs px-3 py-1.5 rounded-xl bg-gradient-to-r ${gradient} text-white font-bold shadow-lg active:scale-95 transition-transform flex items-center gap-1`}
+          >
+            <Play className="w-3 h-3" /> تماشا
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -189,6 +257,10 @@ export default function MobileApp() {
           0% { background-position: -200% center; }
           100% { background-position: 200% center; }
         }
+        @keyframes settings-glow {
+          0%, 100% { box-shadow: 0 0 20px rgba(99,102,241,0.15), 0 0 40px rgba(99,102,241,0.05); }
+          50% { box-shadow: 0 0 30px rgba(99,102,241,0.3), 0 0 60px rgba(99,102,241,0.1); }
+        }
         .live-dot { animation: live-pulse 2s ease-in-out infinite; }
         .float-anim { animation: float 3s ease-in-out infinite; }
         .shimmer-text {
@@ -199,8 +271,9 @@ export default function MobileApp() {
           -webkit-text-fill-color: transparent;
           animation: shimmer 3s linear infinite;
         }
+        .settings-box { animation: settings-glow 3s ease-in-out infinite; }
         * { -webkit-tap-highlight-color: transparent !important; }
-        button, [role="button"] { 
+        button, [role="button"] {
           -webkit-tap-highlight-color: transparent !important;
           touch-action: manipulation !important;
           -webkit-user-select: none !important;
@@ -331,9 +404,9 @@ function HomeTab({ onFeature, onVideo }: { onFeature: (id: string) => void; onVi
           <p className="text-slate-400 text-xs mt-0.5">۱۲۳ نفر آنلاین</p>
         </button>
 
-        <button 
+        <button
           onTouchEnd={() => {}}
-          type="button" 
+          type="button"
           className="relative overflow-hidden rounded-2xl p-4 bg-gradient-to-br from-blue-500/20 to-cyan-700/10 border border-blue-500/20 active:border-blue-500/40 transition-all active:scale-95 text-right group">
           <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 to-transparent opacity-0 group-active:opacity-100 transition-opacity" />
           <MessageCircle className="w-5 h-5 text-blue-400 mb-2" />
@@ -518,6 +591,8 @@ function CoursesTab() {
 // ─── PROFILE TAB ─────────────────────────────────────────────────────────────
 
 function ProfileTab() {
+  const goToSettings = () => window.open("https://icyran.ir", "_blank");
+
   return (
     <div className="space-y-4">
       <Glass className="p-6 text-center border-t-2 border-t-cyan-400/50" glow="shadow-cyan-500/10">
@@ -535,6 +610,42 @@ function ProfileTab() {
           ))}
         </div>
       </Glass>
+
+      {/* Settings Entry — unique premium card */}
+      <button
+        onClick={goToSettings}
+        onTouchEnd={goToSettings}
+        type="button"
+        className="settings-box w-full relative overflow-hidden rounded-3xl p-5 text-right bg-gradient-to-br from-slate-800/80 via-slate-900/60 to-slate-950/80 border border-white/[0.12] active:border-white/25 transition-all active:scale-[0.97] group cursor-pointer"
+      >
+        <div className="absolute -top-8 -right-8 w-32 h-32 rounded-full bg-gradient-to-br from-cyan-500/20 to-blue-600/10 blur-3xl group-active:scale-125 transition-transform duration-500" />
+        <div className="absolute -bottom-8 -left-8 w-28 h-28 rounded-full bg-gradient-to-br from-slate-600/20 to-slate-700/10 blur-3xl" />
+        <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-cyan-400/60 to-transparent" />
+
+        <div className="relative flex items-center gap-4">
+          <div className="relative shrink-0">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-slate-600 to-slate-800 flex items-center justify-center border border-white/10 shadow-xl group-active:border-cyan-400/30 transition-all">
+              <Settings2 className="w-7 h-7 text-slate-300 group-active:text-cyan-300 transition-colors" />
+            </div>
+            <div className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-gradient-to-br from-cyan-400 to-blue-500 flex items-center justify-center shadow-lg shadow-cyan-500/40">
+              <User className="w-2.5 h-2.5 text-white" />
+            </div>
+          </div>
+
+          <div className="flex-1 min-w-0">
+            <p className="text-white font-black text-base leading-tight">ورود به تنظیمات کاربری</p>
+            <p className="text-slate-400 text-xs mt-1">مدیریت حساب و پروفایل شما در ICYRAN</p>
+            <div className="flex items-center gap-2 mt-2.5">
+              <Pill color="bg-cyan-500/10 text-cyan-400">حساب کاربری</Pill>
+              <Pill color="bg-white/5 text-slate-400">icyran.ir</Pill>
+            </div>
+          </div>
+
+          <div className="w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 group-active:bg-cyan-500/10 group-active:border-cyan-400/30 transition-all">
+            <ChevronRight className="w-4 h-4 text-slate-400 group-active:text-cyan-300 transition-colors" />
+          </div>
+        </div>
+      </button>
 
       <Glass className="p-4">
         <div className="flex items-center gap-2 mb-3">
@@ -604,9 +715,9 @@ function FeaturePage({ id, onBack }: { id: string; onBack: () => void }) {
 function LivePage() {
   return (
     <div className="space-y-4">
-      <button 
+      <button
         onTouchEnd={() => {}}
-        type="button" 
+        type="button"
         className="w-full relative overflow-hidden rounded-3xl p-6 text-right bg-gradient-to-br from-rose-600/30 to-red-900/20 border-2 border-rose-500/40 active:border-rose-400/60 transition-all active:scale-[0.98] group shadow-2xl shadow-rose-900/40">
         <div className="absolute inset-0 bg-gradient-to-br from-rose-500/10 to-transparent opacity-0 group-active:opacity-100 transition-opacity" />
         <div className="absolute -bottom-6 -left-6 w-32 h-32 rounded-full bg-rose-500/20 blur-3xl" />
@@ -633,9 +744,9 @@ function LivePage() {
         </div>
       </button>
 
-      <button 
+      <button
         onTouchEnd={() => {}}
-        type="button" 
+        type="button"
         className="w-full relative overflow-hidden rounded-3xl p-6 text-right bg-gradient-to-br from-slate-700/40 to-slate-800/20 border border-slate-500/20 active:border-slate-400/40 transition-all active:scale-[0.98] group shadow-xl">
         <div className="absolute inset-0 bg-gradient-to-br from-white/[0.03] to-transparent opacity-0 group-active:opacity-100 transition-opacity" />
         <div className="absolute -bottom-6 -left-6 w-32 h-32 rounded-full bg-slate-500/10 blur-3xl" />
@@ -794,44 +905,201 @@ function CompetitionPage() {
 // ─── BOOTCAMP PAGE ────────────────────────────────────────────────────────────
 
 function BootcampPage() {
-  const camps = [
-    { name: "بوت کمپ فرانت‌اند", duration: "۳ ماه", price: "۲,۸۰۰,۰۰۰", start: "۱ دی", seats: 8, icon: Globe },
-    { name: "بوت کمپ بک‌اند",    duration: "۳ ماه", price: "۲,۸۰۰,۰۰۰", start: "۱۵ دی", seats: 5, icon: Package },
-    { name: "بوت کمپ هوش مصنوعی",duration: "۴ ماه", price: "۳,۵۰۰,۰۰۰", start: "۱ بهمن", seats: 12, icon: Brain },
+  const [selected, setSelected] = useState<"coding" | "ai" | null>(null);
+
+  const codingVideos = [
+    {
+      title: "مقدمه برنامه‌نویسی فرانت‌اند",
+      subtitle: "آشنایی با HTML، CSS و پایه‌های وب",
+      duration: "۴۵ دقیقه",
+      tag: "مقدماتی",
+      gradient: "from-blue-500 to-cyan-500",
+      glowColor: "hover:shadow-blue-500/20",
+      icon: Code,
+    },
+    {
+      title: "JavaScript از صفر تا پیشرفته",
+      subtitle: "منطق برنامه‌نویسی و DOM manipulation",
+      duration: "۶۰ دقیقه",
+      tag: "متوسط",
+      gradient: "from-amber-500 to-orange-500",
+      glowColor: "hover:shadow-amber-500/20",
+      icon: Terminal,
+    },
+    {
+      title: "React و ساخت پروژه واقعی",
+      subtitle: "کامپوننت‌نویسی، state و ساخت اپ کامل",
+      duration: "۹۰ دقیقه",
+      tag: "پیشرفته",
+      gradient: "from-cyan-500 to-sky-600",
+      glowColor: "hover:shadow-cyan-500/20",
+      icon: Globe,
+    },
   ];
+
+  const aiVideos = [
+    {
+      title: "مقدمه هوش مصنوعی و ML",
+      subtitle: "آشنایی با مفاهیم پایه یادگیری ماشین",
+      duration: "۵۰ دقیقه",
+      tag: "مقدماتی",
+      gradient: "from-emerald-500 to-teal-500",
+      glowColor: "hover:shadow-emerald-500/20",
+      icon: Brain,
+    },
+    {
+      title: "Python برای هوش مصنوعی",
+      subtitle: "NumPy، Pandas و ابزارهای علم داده",
+      duration: "۷۵ دقیقه",
+      tag: "متوسط",
+      gradient: "from-green-500 to-emerald-600",
+      glowColor: "hover:shadow-green-500/20",
+      icon: Cpu,
+    },
+    {
+      title: "ساخت مدل با TensorFlow",
+      subtitle: "آموزش شبکه عصبی و Deep Learning عملی",
+      duration: "۱۰۰ دقیقه",
+      tag: "پیشرفته",
+      gradient: "from-teal-500 to-cyan-600",
+      glowColor: "hover:shadow-teal-500/20",
+      icon: Bot,
+    },
+  ];
+
+  if (selected === "coding") {
+    return (
+      <div className="space-y-4">
+        <button
+          onClick={() => setSelected(null)}
+          type="button"
+          className="flex items-center gap-2 text-slate-400 active:text-white text-sm mb-2 transition-colors"
+        >
+          <ChevronLeft className="w-4 h-4" /> بازگشت
+        </button>
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-400 to-cyan-500 flex items-center justify-center shadow-lg shadow-blue-500/30">
+            <Code className="w-5 h-5 text-white" />
+          </div>
+          <div>
+            <h2 className="text-white font-black text-lg">بوت کمپ برنامه‌نویسی</h2>
+            <p className="text-blue-400 text-xs">۳ ویدیو آموزشی</p>
+          </div>
+        </div>
+        <div className="space-y-4">
+          {codingVideos.map((v) => (
+            <VideoCard key={v.title} {...v} />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (selected === "ai") {
+    return (
+      <div className="space-y-4">
+        <button
+          onClick={() => setSelected(null)}
+          type="button"
+          className="flex items-center gap-2 text-slate-400 active:text-white text-sm mb-2 transition-colors"
+        >
+          <ChevronLeft className="w-4 h-4" /> بازگشت
+        </button>
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center shadow-lg shadow-emerald-500/30">
+            <Brain className="w-5 h-5 text-white" />
+          </div>
+          <div>
+            <h2 className="text-white font-black text-lg">بوت کمپ هوش مصنوعی</h2>
+            <p className="text-emerald-400 text-xs">۳ ویدیو آموزشی</p>
+          </div>
+        </div>
+        <div className="space-y-4">
+          {aiVideos.map((v) => (
+            <VideoCard key={v.title} {...v} />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="space-y-3">
-      <Glass className="p-4">
-        <p className="text-slate-300 text-sm text-center">آموزش فشرده و متمرکز با پروژه‌های واقعی و ضمانت استخدام</p>
+    <div className="space-y-5">
+      <Glass className="p-4 text-center">
+        <p className="text-slate-300 text-sm">مسیر یادگیری خود را انتخاب کنید</p>
       </Glass>
-      {camps.map((c) => {
-        const Icon = c.icon;
-        return (
-          <Glass key={c.name} className="p-4" glow="shadow-orange-500/10">
-            <div className="flex items-start gap-3">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-orange-400 to-amber-600 flex items-center justify-center shrink-0 shadow-lg shadow-orange-500/30">
-                <Icon className="w-5 h-5 text-white" />
-              </div>
-              <div className="flex-1">
-                <h3 className="text-white font-bold text-sm">{c.name}</h3>
-                <div className="flex flex-wrap gap-2 mt-1.5">
-                  <Pill>📅 {c.duration}</Pill>
-                  <Pill color="bg-orange-500/10 text-orange-400">شروع {c.start}</Pill>
-                  <Pill color={c.seats < 6 ? "bg-rose-500/10 text-rose-400" : "bg-emerald-500/10 text-emerald-400"}>
-                    {c.seats} صندلی باقی‌مانده
-                  </Pill>
-                </div>
-                <div className="flex items-center justify-between mt-3">
-                  <p className="text-emerald-400 font-bold text-sm">{c.price} تومان</p>
-                  <button type="button" className="text-xs bg-orange-500/20 active:bg-orange-500/30 border border-orange-500/30 text-orange-300 px-3 py-1.5 rounded-lg font-bold transition-all">
-                    ثبت‌نام
-                  </button>
-                </div>
-              </div>
+
+      {/* Coding bootcamp */}
+      <button
+        onClick={() => setSelected("coding")}
+        onTouchEnd={() => setSelected("coding")}
+        type="button"
+        className="w-full relative overflow-hidden rounded-3xl p-7 text-right bg-gradient-to-br from-blue-600/30 via-blue-900/20 to-cyan-900/20 border border-blue-500/25 active:border-blue-400/50 transition-all active:scale-[0.98] group shadow-2xl shadow-blue-900/30"
+      >
+        <div className="absolute -bottom-10 -left-10 w-48 h-48 rounded-full bg-blue-500/15 blur-3xl group-active:bg-blue-500/25 transition-all" />
+        <div className="absolute -top-4 -right-4 w-24 h-24 rounded-full bg-cyan-400/10 blur-2xl" />
+
+        <div className="relative">
+          <div className="flex items-start justify-between mb-5">
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-400 to-cyan-500 flex items-center justify-center shadow-2xl shadow-blue-500/40 group-active:scale-110 transition-transform">
+              <Code className="w-8 h-8 text-white" />
             </div>
-          </Glass>
-        );
-      })}
+            <div className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-blue-500/15 border border-blue-400/20">
+              <Video className="w-3 h-3 text-blue-400" />
+              <span className="text-blue-300 text-xs font-bold">۳ ویدیو</span>
+            </div>
+          </div>
+
+          <h3 className="text-white font-black text-2xl mb-1.5">برنامه‌نویسی</h3>
+          <p className="text-blue-300/70 text-sm mb-4">HTML · CSS · JavaScript · React</p>
+
+          <div className="flex items-center justify-between">
+            <div className="flex flex-wrap gap-2">
+              <Pill color="bg-blue-500/15 text-blue-300">فرانت‌اند</Pill>
+              <Pill color="bg-cyan-500/15 text-cyan-300">بک‌اند</Pill>
+            </div>
+            <div className="w-10 h-10 rounded-full bg-blue-500/20 border border-blue-400/30 flex items-center justify-center group-active:bg-blue-500/40 group-active:scale-110 transition-all">
+              <Play className="w-4 h-4 text-blue-300 ml-0.5" />
+            </div>
+          </div>
+        </div>
+      </button>
+
+      {/* AI bootcamp */}
+      <button
+        onClick={() => setSelected("ai")}
+        onTouchEnd={() => setSelected("ai")}
+        type="button"
+        className="w-full relative overflow-hidden rounded-3xl p-7 text-right bg-gradient-to-br from-emerald-600/30 via-emerald-900/20 to-teal-900/20 border border-emerald-500/25 active:border-emerald-400/50 transition-all active:scale-[0.98] group shadow-2xl shadow-emerald-900/30"
+      >
+        <div className="absolute -bottom-10 -left-10 w-48 h-48 rounded-full bg-emerald-500/15 blur-3xl group-active:bg-emerald-500/25 transition-all" />
+        <div className="absolute -top-4 -right-4 w-24 h-24 rounded-full bg-teal-400/10 blur-2xl" />
+
+        <div className="relative">
+          <div className="flex items-start justify-between mb-5">
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center shadow-2xl shadow-emerald-500/40 group-active:scale-110 transition-transform">
+              <Brain className="w-8 h-8 text-white" />
+            </div>
+            <div className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/20">
+              <Video className="w-3 h-3 text-emerald-400" />
+              <span className="text-emerald-300 text-xs font-bold">۳ ویدیو</span>
+            </div>
+          </div>
+
+          <h3 className="text-white font-black text-2xl mb-1.5">هوش مصنوعی</h3>
+          <p className="text-emerald-300/70 text-sm mb-4">Python · ML · Deep Learning · LLMs</p>
+
+          <div className="flex items-center justify-between">
+            <div className="flex flex-wrap gap-2">
+              <Pill color="bg-emerald-500/15 text-emerald-300">Machine Learning</Pill>
+              <Pill color="bg-teal-500/15 text-teal-300">AI</Pill>
+            </div>
+            <div className="w-10 h-10 rounded-full bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center group-active:bg-emerald-500/40 group-active:scale-110 transition-all">
+              <Play className="w-4 h-4 text-emerald-300 ml-0.5" />
+            </div>
+          </div>
+        </div>
+      </button>
     </div>
   );
 }
@@ -839,40 +1107,50 @@ function BootcampPage() {
 // ─── TOOLS PAGE ───────────────────────────────────────────────────────────────
 
 function ToolsPage() {
-  const tools = [
-    { name: "VS Code",   desc: "ویرایشگر کد حرفه‌ای",     icon: "💻", done: true },
-    { name: "Node.js",   desc: "محیط اجرای JavaScript",    icon: "⚙️",  done: true },
-    { name: "Git",       desc: "کنترل نسخه",               icon: "🔀", done: false },
-    { name: "Python",    desc: "زبان برنامه‌نویسی AI",      icon: "🐍", done: false },
-    { name: "Docker",    desc: "container سازی",            icon: "🐳", done: false },
-    { name: "Postman",   desc: "تست API",                  icon: "📮", done: false },
+  const vsCodeVideos = [
+    {
+      title: "آموزش نصب VS Code",
+      subtitle: "دانلود و نصب ویرایشگر کد روی ویندوز، مک و لینوکس",
+      duration: "۱۵ دقیقه",
+      tag: "نصب",
+      gradient: "from-blue-500 to-indigo-600",
+      glowColor: "hover:shadow-blue-500/20",
+      icon: Monitor,
+    },
+    {
+      title: "آموزش ران کردن VS Code",
+      subtitle: "راه‌اندازی اولیه، افزونه‌ها و تنظیمات ضروری",
+      duration: "۲۰ دقیقه",
+      tag: "راه‌اندازی",
+      gradient: "from-violet-500 to-purple-600",
+      glowColor: "hover:shadow-violet-500/20",
+      icon: Terminal,
+    },
+    {
+      title: "ساخت فایل پروژه در VS Code",
+      subtitle: "ایجاد پوشه، فایل و ساختار پروژه اول",
+      duration: "۱۸ دقیقه",
+      tag: "پروژه",
+      gradient: "from-cyan-500 to-blue-600",
+      glowColor: "hover:shadow-cyan-500/20",
+      icon: FolderOpen,
+    },
   ];
+
   return (
-    <div className="space-y-3">
-      <Glass className="p-4">
-        <div className="flex justify-between items-center">
-          <p className="text-white font-bold text-sm">پیشرفت نصب ابزارها</p>
-          <p className="text-emerald-400 font-bold text-sm">2/6</p>
+    <div className="space-y-4">
+      <div className="flex items-center gap-3 mb-2">
+        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center shadow-lg shadow-blue-500/30">
+          <Monitor className="w-5 h-5 text-white" />
         </div>
-        <div className="mt-2 h-2 rounded-full bg-white/10 overflow-hidden">
-          <div className="h-full w-1/3 rounded-full bg-gradient-to-r from-emerald-400 to-teal-500 transition-all" />
+        <div>
+          <h2 className="text-white font-black text-base">آموزش VS Code</h2>
+          <p className="text-slate-400 text-xs">۳ ویدیو آموزشی رایگان</p>
         </div>
-      </Glass>
-      {tools.map((t) => (
-        <Glass key={t.name} className="p-4">
-          <div className="flex items-center gap-3">
-            <span className="text-2xl">{t.icon}</span>
-            <div className="flex-1">
-              <p className="text-white font-bold text-sm">{t.name}</p>
-              <p className="text-slate-500 text-xs">{t.desc}</p>
-            </div>
-            <div className={`w-8 h-8 rounded-full flex items-center justify-center ${t.done ? "bg-emerald-500/20 border border-emerald-500/30" : "bg-white/5 border border-white/10"}`}>
-              {t.done
-                ? <CheckCircle className="w-4 h-4 text-emerald-400" />
-                : <p className="text-slate-500 text-xs">نه</p>}
-            </div>
-          </div>
-        </Glass>
+      </div>
+
+      {vsCodeVideos.map((v) => (
+        <VideoCard key={v.title} {...v} />
       ))}
     </div>
   );
@@ -936,31 +1214,83 @@ function ChatbotPage() {
 // ─── EXAM PAGE ────────────────────────────────────────────────────────────────
 
 function ExamPage() {
-  const exams = [
-    { title: "HTML & CSS",  status: "pass",    score: "۹۲" },
-    { title: "JavaScript",  status: "pending", score: null },
-    { title: "React",       status: "locked",  score: null },
-  ];
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <Glass className="p-5 text-center border-t-2 border-t-amber-400/50" glow="shadow-amber-500/10">
         <GraduationCap className="w-10 h-10 text-amber-400 mx-auto mb-2" />
         <p className="text-white font-bold text-base">گواهینامه معتبر</p>
         <p className="text-slate-400 text-xs mt-1">پس از قبولی در آزمون، گواهی رسمی دریافت کنید</p>
       </Glass>
-      {exams.map((e) => (
-        <Glass key={e.title} className="p-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-white font-bold text-sm">{e.title}</p>
-              <p className="text-slate-500 text-xs mt-0.5">آزمون پایان دوره</p>
+
+      {/* Programming exam */}
+      <button
+        type="button"
+        className="w-full relative overflow-hidden rounded-3xl p-6 text-right bg-gradient-to-br from-blue-600/25 via-blue-900/15 to-cyan-900/15 border border-blue-500/20 active:border-blue-400/45 transition-all active:scale-[0.98] group shadow-xl shadow-blue-900/20"
+      >
+        <div className="absolute -bottom-8 -left-8 w-36 h-36 rounded-full bg-blue-500/15 blur-3xl group-active:bg-blue-500/25 transition-all" />
+        <div className="absolute -top-4 -right-4 w-20 h-20 rounded-full bg-cyan-400/10 blur-2xl" />
+
+        <div className="relative">
+          <div className="flex items-start justify-between mb-4">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-400 to-cyan-500 flex items-center justify-center shadow-xl shadow-blue-500/35 group-active:scale-110 transition-transform">
+              <Code className="w-7 h-7 text-white" />
             </div>
-            {e.status === "pass"    && <Pill color="bg-emerald-500/10 text-emerald-400">✓ قبول — {e.score}</Pill>}
-            {e.status === "pending" && <button type="button" className="text-xs bg-amber-500/20 active:bg-amber-500/30 border border-amber-500/30 text-amber-300 px-3 py-1.5 rounded-lg font-bold transition-all">شرکت در آزمون</button>}
-            {e.status === "locked"  && <Pill color="bg-white/5 text-slate-600">🔒 قفل</Pill>}
+            <div className="flex flex-col items-end gap-1">
+              <Pill color="bg-blue-500/15 text-blue-300">۳۰ سوال</Pill>
+              <Pill color="bg-white/10 text-slate-400">۴۵ دقیقه</Pill>
+            </div>
           </div>
-        </Glass>
-      ))}
+
+          <h3 className="text-white font-black text-xl mb-1">شرکت در آزمون برنامه‌نویسی</h3>
+          <p className="text-blue-300/70 text-sm mb-4">HTML · CSS · JavaScript · منطق برنامه‌نویسی</p>
+
+          <div className="flex items-center justify-between">
+            <div className="flex flex-wrap gap-2">
+              <Pill color="bg-emerald-500/10 text-emerald-400">گواهی رسمی</Pill>
+              <Pill color="bg-amber-500/10 text-amber-400">قبولی از ۷۰٪</Pill>
+            </div>
+            <div className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-500/20 border border-blue-400/30 group-active:bg-blue-500/35 transition-all">
+              <GraduationCap className="w-4 h-4 text-blue-300" />
+              <span className="text-blue-200 text-xs font-bold">شرکت در آزمون</span>
+            </div>
+          </div>
+        </div>
+      </button>
+
+      {/* AI exam */}
+      <button
+        type="button"
+        className="w-full relative overflow-hidden rounded-3xl p-6 text-right bg-gradient-to-br from-emerald-600/25 via-emerald-900/15 to-teal-900/15 border border-emerald-500/20 active:border-emerald-400/45 transition-all active:scale-[0.98] group shadow-xl shadow-emerald-900/20"
+      >
+        <div className="absolute -bottom-8 -left-8 w-36 h-36 rounded-full bg-emerald-500/15 blur-3xl group-active:bg-emerald-500/25 transition-all" />
+        <div className="absolute -top-4 -right-4 w-20 h-20 rounded-full bg-teal-400/10 blur-2xl" />
+
+        <div className="relative">
+          <div className="flex items-start justify-between mb-4">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center shadow-xl shadow-emerald-500/35 group-active:scale-110 transition-transform">
+              <Brain className="w-7 h-7 text-white" />
+            </div>
+            <div className="flex flex-col items-end gap-1">
+              <Pill color="bg-emerald-500/15 text-emerald-300">۳۰ سوال</Pill>
+              <Pill color="bg-white/10 text-slate-400">۴۵ دقیقه</Pill>
+            </div>
+          </div>
+
+          <h3 className="text-white font-black text-xl mb-1">شرکت در آزمون هوش مصنوعی</h3>
+          <p className="text-emerald-300/70 text-sm mb-4">Python · ML · Deep Learning · مفاهیم AI</p>
+
+          <div className="flex items-center justify-between">
+            <div className="flex flex-wrap gap-2">
+              <Pill color="bg-emerald-500/10 text-emerald-400">گواهی رسمی</Pill>
+              <Pill color="bg-amber-500/10 text-amber-400">قبولی از ۷۰٪</Pill>
+            </div>
+            <div className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/30 group-active:bg-emerald-500/35 transition-all">
+              <GraduationCap className="w-4 h-4 text-emerald-300" />
+              <span className="text-emerald-200 text-xs font-bold">شرکت در آزمون</span>
+            </div>
+          </div>
+        </div>
+      </button>
     </div>
   );
 }
@@ -1006,7 +1336,7 @@ function StartupPage() {
   const jobs = [
     { title: "فرانت‌اند دولوپر",    company: "دیجی‌کالا",  salary: "۱۸–۲۵M", remote: true,  tags: ["React", "TypeScript"] },
     { title: "بک‌اند دولوپر",       company: "اسنپ",       salary: "۲۰–۳۰M", remote: false, tags: ["Laravel", "MySQL"] },
-    { title: "ML Engineer",          company: "کار��وم",     salary: "۲۵–۴۰M", remote: true,  tags: ["Python", "TensorFlow"] },
+    { title: "ML Engineer",          company: "کارنوم",     salary: "۲۵–۴۰M", remote: true,  tags: ["Python", "TensorFlow"] },
   ];
   return (
     <div className="space-y-3">
